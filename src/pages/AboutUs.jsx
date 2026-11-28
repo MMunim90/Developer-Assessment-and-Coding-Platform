@@ -1,4 +1,3 @@
-
 import {
   Code2,
   Target,
@@ -14,7 +13,9 @@ import {
   Zap,
   ShieldCheck,
 } from "lucide-react";
+import { useContext } from "react";
 import { Link } from "react-router";
+import { AuthContext } from "../context/AuthContext";
 
 const values = [
   {
@@ -62,9 +63,9 @@ const features = [
 ];
 
 const AboutUs = () => {
+  const { authUser } = useContext(AuthContext);
   return (
     <main className="min-h-screen overflow-hidden bg-[#08090D] text-slate-100">
-
       {/* Hero Section */}
       <section className="relative border-b border-white/[0.06]">
         {/* Background */}
@@ -72,7 +73,6 @@ const AboutUs = () => {
         <div className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[700px] -translate-x-1/2 rounded-full bg-blue-600/[0.12] blur-[140px]" />
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 py-24 md:py-32 lg:grid-cols-2">
-
           {/* Hero Content */}
           <div>
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/[0.08] px-4 py-2 text-sm font-medium text-blue-300">
@@ -129,7 +129,6 @@ const AboutUs = () => {
             <div className="absolute -inset-5 rounded-3xl bg-gradient-to-br from-blue-500/15 to-violet-500/10 blur-2xl" />
 
             <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#10131A] shadow-2xl shadow-black/40">
-
               {/* Editor Header */}
               <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#151922] px-5 py-4">
                 <div className="flex items-center gap-2">
@@ -176,12 +175,8 @@ const AboutUs = () => {
                   <p className="pl-5">
                     <span className="text-violet-400">while</span> (true) {"{"}
                   </p>
-                  <p className="pl-10">
-                    practice();
-                  </p>
-                  <p className="pl-10">
-                    skills++;
-                  </p>
+                  <p className="pl-10">practice();</p>
+                  <p className="pl-10">skills++;</p>
                   <p className="pl-5">{"}"}</p>
                   <p className="pl-5">
                     <span className="text-violet-400">return</span>{" "}
@@ -197,9 +192,7 @@ const AboutUs = () => {
                   <span className="h-2 w-2 rounded-full bg-green-400" />
                   Ready to code
                 </div>
-                <span className="text-xs text-slate-500">
-                  C++ · UTF-8
-                </span>
+                <span className="text-xs text-slate-500">C++ · UTF-8</span>
               </div>
             </div>
 
@@ -224,7 +217,6 @@ const AboutUs = () => {
       {/* Introduction */}
       <section className="mx-auto max-w-7xl px-6 py-20 md:py-28">
         <div className="grid items-center gap-14 lg:grid-cols-2">
-
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-400">
               About DACP
@@ -236,8 +228,8 @@ const AboutUs = () => {
 
             <p className="mt-6 leading-8 text-slate-400">
               Becoming a better programmer requires more than learning syntax.
-              It takes consistent practice, logical thinking, and the ability
-              to solve problems efficiently.
+              It takes consistent practice, logical thinking, and the ability to
+              solve problems efficiently.
             </p>
 
             <p className="mt-4 leading-8 text-slate-400">
@@ -288,7 +280,6 @@ const AboutUs = () => {
         className="border-y border-white/[0.06] bg-[#0D1017]"
       >
         <div className="mx-auto max-w-7xl px-6 py-20 md:py-24">
-
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-400">
               Our Purpose
@@ -299,13 +290,12 @@ const AboutUs = () => {
             </h2>
 
             <p className="mt-5 leading-7 text-slate-400">
-              We want to make programming practice more accessible,
-              competitive, and rewarding for every developer.
+              We want to make programming practice more accessible, competitive,
+              and rewarding for every developer.
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-
             {/* Mission */}
             <article className="rounded-2xl border border-white/[0.07] bg-[#11151D] p-8 transition hover:border-blue-400/30 md:p-10">
               <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-blue-500/10">
@@ -330,15 +320,12 @@ const AboutUs = () => {
                 <Eye size={27} className="text-violet-400" />
               </div>
 
-              <h3 className="mt-6 text-2xl font-bold text-white">
-                Our Vision
-              </h3>
+              <h3 className="mt-6 text-2xl font-bold text-white">Our Vision</h3>
 
               <p className="mt-4 leading-8 text-slate-400">
                 To build an engaging learning and evaluation ecosystem where
                 developers can continuously improve, demonstrate their
-                abilities, and grow through meaningful programming
-                experiences.
+                abilities, and grow through meaningful programming experiences.
               </p>
             </article>
           </div>
@@ -347,7 +334,6 @@ const AboutUs = () => {
 
       {/* Core Values */}
       <section className="mx-auto max-w-7xl px-6 py-20 md:py-28">
-
         <div className="mb-12 max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-400">
             What We Believe
@@ -392,7 +378,6 @@ const AboutUs = () => {
       {/* CTA */}
       <section className="px-6 pb-20 md:pb-28">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-blue-400/15 bg-[#111722] px-7 py-16 text-center md:px-14 md:py-20">
-
           {/* Background Effects */}
           <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-blue-600/20 blur-[100px]" />
           <div className="pointer-events-none absolute -bottom-40 -right-20 h-96 w-96 rounded-full bg-violet-600/15 blur-[110px]" />
@@ -425,13 +410,15 @@ const AboutUs = () => {
                 <ArrowRight size={18} />
               </Link>
 
-              <Link
-                to="/signup"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-7 py-3.5 text-sm font-semibold text-slate-300 transition hover:bg-white/[0.09] hover:text-white"
-              >
-                Join DACP
-                <Users size={17} />
-              </Link>
+              {!authUser && (
+                <Link
+                  to="/signup"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-7 py-3.5 text-sm font-semibold text-slate-300 transition hover:bg-white/[0.09] hover:text-white"
+                >
+                  Join DACP
+                  <Users size={17} />
+                </Link>
+              )}
             </div>
 
             <p className="mt-8 text-xs font-medium tracking-widest text-slate-600">

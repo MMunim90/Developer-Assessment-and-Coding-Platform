@@ -14,7 +14,7 @@ const PrivateRoute = ({ children }) => {
   }
 
   if (!authUser) {
-    return <Navigate to={"/forbidden"}></Navigate>;
+    return <Navigate to={"/login"}></Navigate>;
   }
 
   return children;

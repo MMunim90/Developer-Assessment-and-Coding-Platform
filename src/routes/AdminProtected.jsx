@@ -14,7 +14,7 @@ const AdminProtected = ({ children }) => {
   }
 
   if (!authUser) {
-    return <Navigate to={"/forbidden"}></Navigate>;
+    return <Navigate to={"/login"}></Navigate>;
   }
 
   if (authUser?.role !== "admin") {

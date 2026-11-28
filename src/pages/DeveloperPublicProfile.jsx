@@ -12,6 +12,7 @@ import {
   Star,
   Trophy,
   ArrowLeft,
+  Code2,
 } from "lucide-react";
 
 import { baseURL } from "../services/BaseURL";
@@ -29,6 +30,8 @@ const initialProfile = {
   is_active: false,
   rating: 0,
   max_rating: 0,
+  total_problem: 0,
+  total_contest: 0,
   created_at: "",
 };
 
@@ -265,23 +268,12 @@ const DeveloperPublicProfile = () => {
 
               {/* Email */}
               <div>
-                <p className="text-sm font-medium text-slate-500">
-                  Email
-                </p>
+                <p className="text-sm font-medium text-slate-500">Email</p>
                 <p className="mt-2 text-sm font-semibold text-slate-200">
                   {profile.email || "Not provided"}
                 </p>
               </div>
 
-              {/* Role */}
-              <div>
-                <p className="text-sm font-medium text-slate-500">
-                  Account Role
-                </p>
-                <p className="mt-2 text-sm font-semibold capitalize text-slate-200">
-                  {profile.role || "Developer"}
-                </p>
-              </div>
             </div>
 
             <div className="mt-7 flex items-start gap-2 border-t border-white/[0.07] pt-5 text-xs leading-5 text-slate-500">
@@ -380,6 +372,32 @@ const DeveloperPublicProfile = () => {
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-violet-300">
                   <Trophy size={13} />
                   {maxRating.toLocaleString()}
+                </span>
+              </div>
+
+              {/* Total Problems */}
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sm text-slate-500">
+                  <Code2 size={15} />
+                  Problems Solved
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-blue-500/20 bg-blue-500/10 px-3 py-1.5 text-xs font-semibold text-blue-300">
+                  <Code2 size={13} />
+                  {Number(profile.total_problem || 0).toLocaleString()}
+                </span>
+              </div>
+
+              {/* Total Contests */}
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sm text-slate-500">
+                  <Trophy size={15} />
+                  Contests Participated
+                </span>
+
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+                  <Trophy size={13} />
+                  {Number(profile.total_contest || 0).toLocaleString()}
                 </span>
               </div>
 

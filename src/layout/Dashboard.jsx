@@ -325,10 +325,23 @@ const Dashboard = () => {
 
             <NavLink
               to="/profile"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-500/30 bg-blue-500/10 text-sm font-bold uppercase text-blue-300 transition hover:bg-blue-500/20"
               title="My Profile"
+              className="group flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-500/30 bg-blue-500/10 text-sm font-bold uppercase text-blue-300 transition hover:border-blue-400 hover:bg-blue-500/20"
             >
-              {firstName.charAt(0)}
+              {authUser?.profile_image ? (
+                <img
+                  src={authUser.profile_image}
+                  alt="Profile"
+                  className="h-full w-full rounded-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : (
+                authUser?.firstname?.charAt(0) ||
+                authUser?.email?.charAt(0) ||
+                "U"
+              )}
             </NavLink>
           </div>
         </header>

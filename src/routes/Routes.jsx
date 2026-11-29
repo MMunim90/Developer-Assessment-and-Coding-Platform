@@ -22,6 +22,7 @@ import Leaderboard from "../pages/Leaderboard";
 import ComingSoon from "../pages/ComingSoon";
 import DeveloperPublicProfile from "../pages/DeveloperPublicProfile";
 import UpdatePlatformStatModal from "../components/UpdatePlatformStatModal";
+import MyContests from "../pages/MyContests";
 
 const router = createBrowserRouter([
   {
@@ -128,7 +129,7 @@ const router = createBrowserRouter([
       },
       {
         path: "myContests",
-        element: <ComingSoon />
+        element: <MyContests/>
       },
       {
         path: "challenges",

@@ -1,5 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
+import Swal from "sweetalert2";
+
 import {
   Trophy,
   Search,
@@ -13,6 +15,7 @@ import {
   Filter,
   X,
   Users,
+  ShieldCheck,
 } from "lucide-react";
 
 import { baseURL } from "../services/BaseURL";
@@ -38,7 +41,13 @@ const AllContests = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
-  const { authUser } = useContext(AuthContext);
+
+  // Registration states
+  const [registeredContestIds, setRegisteredContestIds] = useState([]);
+  const [registrationLoading, setRegistrationLoading] = useState(false);
+  const [registeringContestId, setRegisteringContestId] = useState(null);
+
+  const { authUser, accessToken } = useContext(AuthContext);
 
   // Fetch all contests.
   const fetchContests = async () => {
@@ -108,6 +117,140 @@ const AllContests = () => {
         return dateA - dateB;
       });
   }, [contests, searchTerm, activeFilter]);
+
+  useEffect(() => {
+    const fetchRegisteredContests = async () => {
+      if (!authUser || !accessToken) {
+        setRegisteredContestIds([]);
+        return;
+      }
+
+      try {
+        setRegistrationLoading(true);
+
+        const response = await fetch(`${baseURL}/all_register_contests`, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        // No registrations found.
+        if (response.status === 404) {
+          setRegisteredContestIds([]);
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch registered contests.");
+        }
+
+        const data = await response.json();
+
+        const registeredIds = Array.isArray(data)
+          ? data.map((item) => item.contest_id)
+          : [];
+
+        setRegisteredContestIds(registeredIds);
+      } catch (error) {
+        console.error("Registration checking error:", error);
+      } finally {
+        setRegistrationLoading(false);
+      }
+    };
+
+    fetchRegisteredContests();
+  }, [authUser, accessToken]);
+
+  const handleContestRegister = async (contest) => {
+    if (!authUser || !accessToken) {
+      Swal.fire({
+        icon: "warning",
+        title: "Login Required!",
+        text: "Please login first to participate in this contest.",
+        background: "#111318",
+        color: "#e2e8f0",
+        iconColor: "#fbbf24",
+        confirmButtonColor: "#2563eb",
+        confirmButtonText: "Got it",
+        customClass: {
+          popup: "dacp-swal",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-button",
+        },
+      });
+
+      return;
+    }
+
+    if (
+      registeredContestIds.includes(contest.id) ||
+      registeringContestId !== null
+    ) {
+      return;
+    }
+
+    try {
+      setRegisteringContestId(contest.id);
+
+      const response = await fetch(
+        `${baseURL}/contests/register/${contest.id}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Contest registration failed!");
+      }
+
+      // Update registered contests immediately.
+      setRegisteredContestIds((previous) => [...previous, contest.id]);
+
+      Swal.fire({
+        icon: "success",
+        title: "Registration Successful!",
+        text: `You have successfully registered for ${contest.title}.`,
+        background: "#111318",
+        color: "#e2e8f0",
+        iconColor: "#34d399",
+        confirmButtonColor: "#2563eb",
+        confirmButtonText: "Awesome!",
+        customClass: {
+          popup: "dacp-swal",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-button",
+        },
+      });
+    } catch (error) {
+      console.error("Contest registration error:", error);
+
+      Swal.fire({
+        icon: "error",
+        title: "Registration Failed!",
+        text: error.message || "Something went wrong. Please try again.",
+        background: "#111318",
+        color: "#e2e8f0",
+        iconColor: "#f87171",
+        confirmButtonColor: "#2563eb",
+        confirmButtonText: "Got it",
+        customClass: {
+          popup: "dacp-swal",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-button",
+        },
+      });
+    } finally {
+      setRegisteringContestId(null);
+    }
+  };
 
   // Contest statistics.
   const stats = [
@@ -443,15 +586,62 @@ const AllContests = () => {
                         </div>
                       </div>
 
-                      {/* View Contest */}
-                      {contest.status == "upcoming" && (
-                        <Link
-                          to={authUser ? `/contests/${contest.id}` : "/login"}
-                          className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-violet-500/20 bg-violet-500/10 px-4 py-3 text-sm font-semibold text-violet-300 transition hover:border-violet-500/40 hover:bg-violet-500/20"
-                        >
-                          {authUser ? "Register" : "Login to Participate"}
-                          <ArrowUpRight size={16} />
-                        </Link>
+                      {/* Contest Registration */}
+                      {status === "upcoming" && (
+                        <div className="mt-6">
+                          {!authUser ? (
+                            <Link
+                              to="/login"
+                              className="flex items-center justify-center gap-2 rounded-xl border border-violet-500/20 bg-violet-500/10 px-4 py-3 text-sm font-semibold text-violet-300 transition hover:border-violet-500/40 hover:bg-violet-500/20"
+                            >
+                              Login to Participate
+                              <ArrowUpRight size={16} />
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleContestRegister(contest)}
+                              disabled={
+                                registrationLoading ||
+                                registeringContestId !== null ||
+                                registeredContestIds.includes(contest.id)
+                              }
+                              className={`flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold transition ${
+                                registeredContestIds.includes(contest.id)
+                                  ? "cursor-not-allowed border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                                  : "border-violet-500/20 bg-violet-500/10 text-violet-300 hover:border-violet-500/40 hover:bg-violet-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                              }`}
+                            >
+                              {registrationLoading ? (
+                                <>
+                                  <RefreshCw
+                                    size={16}
+                                    className="animate-spin"
+                                  />
+                                  Checking Registration...
+                                </>
+                              ) : registeringContestId === contest.id ? (
+                                <>
+                                  <RefreshCw
+                                    size={16}
+                                    className="animate-spin"
+                                  />
+                                  Registering...
+                                </>
+                              ) : registeredContestIds.includes(contest.id) ? (
+                                <>
+                                  <ShieldCheck size={17} />
+                                  Registered
+                                </>
+                              ) : (
+                                <>
+                                  Register Now
+                                  <ArrowUpRight size={16} />
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
                       )}
                     </div>
                   </article>

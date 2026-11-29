@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router";
+import Swal from "sweetalert2";
 import {
   Trophy,
   ArrowRight,
@@ -10,15 +11,19 @@ import {
   Sparkles,
   RefreshCw,
   Code2,
+  ShieldCheck,
 } from "lucide-react";
 
 import { baseURL } from "../services/BaseURL";
 import { AuthContext } from "../context/AuthContext";
 
 const ProgrammingContests = () => {
-  const { authUser } = useContext(AuthContext);
+  const { authUser, accessToken } = useContext(AuthContext);
   const [contest, setContest] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isRegistered, setIsRegistered] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [registrationLoading, setRegistrationLoading] = useState(false);
 
   useEffect(() => {
     const fetchUpcomingContest = async () => {
@@ -58,6 +63,72 @@ const ProgrammingContests = () => {
     fetchUpcomingContest();
   }, []);
 
+  const handleContestRegister = async () => {
+    if (!authUser || !accessToken || !contest) return;
+
+    if (isRegistered || registering) return;
+
+    try {
+      setRegistering(true);
+
+      const response = await fetch(
+        `${baseURL}/contests/register/${contest.id}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Contest registration failed!");
+      }
+
+      setIsRegistered(true);
+
+      Swal.fire({
+        icon: "success",
+        title: "Registration Successful!",
+        text: "You have successfully registered for this contest.",
+        background: "#111318",
+        color: "#e2e8f0",
+        iconColor: "#34d399",
+        confirmButtonColor: "#2563eb",
+        confirmButtonText: "Awesome!",
+        customClass: {
+          popup: "dacp-swal",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-button",
+        },
+      });
+    } catch (error) {
+      console.error("Contest registration error:", error);
+
+      Swal.fire({
+        icon: "error",
+        title: "Registration Failed!",
+        text: error.message || "Something went wrong. Please try again.",
+        background: "#111318",
+        color: "#e2e8f0",
+        iconColor: "#f87171",
+        confirmButtonColor: "#2563eb",
+        confirmButtonText: "Got it",
+        customClass: {
+          popup: "dacp-swal",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-button",
+        },
+      });
+    } finally {
+      setRegistering(false);
+    }
+  };
+
   const formatDate = (date) => {
     if (!date) return "Not specified";
 
@@ -69,6 +140,43 @@ const ProgrammingContests = () => {
       minute: "2-digit",
     });
   };
+
+  useEffect(() => {
+    const checkRegistration = async () => {
+      if (!authUser || !accessToken || !contest) {
+        setIsRegistered(false);
+        return;
+      }
+
+      try {
+        setRegistrationLoading(true);
+
+        const response = await fetch(`${baseURL}/all_register_contests`, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to check contest registration");
+        }
+
+        const data = await response.json();
+
+        const alreadyRegistered = data.some(
+          (item) => item.id === contest.id || item.contest_id === contest.id,
+        );
+
+        setIsRegistered(alreadyRegistered);
+      } catch (error) {
+        console.error("Registration check error:", error);
+      } finally {
+        setRegistrationLoading(false);
+      }
+    };
+
+    checkRegistration();
+  }, [authUser, accessToken, contest]);
 
   return (
     <section className="relative overflow-hidden bg-[#08090D] px-5 py-20 sm:px-8 lg:px-10">
@@ -194,13 +302,50 @@ const ProgrammingContests = () => {
 
                 {/* CTA */}
                 <div className="relative mt-8">
-                  <Link
-                    to={authUser ? `/contests/${contest.id}` : "/login"}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-500 sm:w-auto"
-                  >
-                    {authUser ? "Register" : "Login to Participate"}
-                    <ArrowUpRight size={17} />
-                  </Link>
+                  {!authUser ? (
+                    <Link
+                      to="/login"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-500 sm:w-auto"
+                    >
+                      Login to Participate
+                      <ArrowUpRight size={17} />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleContestRegister}
+                      disabled={
+                        isRegistered || registering || registrationLoading
+                      }
+                      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition sm:w-auto ${
+                        isRegistered
+                          ? "cursor-not-allowed border border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                          : "bg-violet-600 text-white shadow-lg shadow-violet-600/20 hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
+                      }`}
+                    >
+                      {registrationLoading ? (
+                        <>
+                          <RefreshCw size={17} className="animate-spin" />
+                          Checking Registration...
+                        </>
+                      ) : registering ? (
+                        <>
+                          <RefreshCw size={17} className="animate-spin" />
+                          Registering...
+                        </>
+                      ) : isRegistered ? (
+                        <>
+                          <ShieldCheck size={17} />
+                          Registered
+                        </>
+                      ) : (
+                        <>
+                          Register
+                          <ArrowUpRight size={17} />
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
 

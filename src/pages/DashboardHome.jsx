@@ -1,5 +1,6 @@
-import { useContext } from "react";
-import { Link } from "react-router";
+import { useContext, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import Swal from "sweetalert2";
 import {
   Code2,
   Trophy,
@@ -15,20 +16,252 @@ import {
   FileCode2,
   Sparkles,
   Play,
+  LoaderCircle,
+  ShieldCheck,
 } from "lucide-react";
+
 import { AuthContext } from "../context/AuthContext";
+import { baseURL } from "../services/BaseURL";
 
 const DashboardHome = () => {
-  const { authUser } = useContext(AuthContext);
+  const { authUser, accessToken } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const [registeredContestIds, setRegisteredContestIds] = useState([]);
+  const [registrationLoading, setRegistrationLoading] = useState(false);
+  const [registeringContestId, setRegisteringContestId] = useState(null);
 
   const firstName = authUser?.firstname || "Developer";
+
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+
+  const [upcomingContest, setUpcomingContest] = useState(null);
+  const [contestLoading, setContestLoading] = useState(true);
+
+  // Fetch user profile statistics.
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (!accessToken) {
+        setProfileLoading(false);
+        return;
+      }
+
+      try {
+        setProfileLoading(true);
+
+        const response = await fetch(`${baseURL}/user_profile`, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch user profile.");
+        }
+
+        const data = await response.json();
+        setProfile(data);
+      } catch (error) {
+        console.error("Profile fetching error:", error);
+      } finally {
+        setProfileLoading(false);
+      }
+    };
+
+    fetchUserProfile();
+  }, [accessToken]);
+
+  // Fetch the nearest upcoming contest.
+  useEffect(() => {
+    const fetchUpcomingContest = async () => {
+      try {
+        setContestLoading(true);
+
+        const response = await fetch(`${baseURL}/contests/all`);
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch contests.");
+        }
+
+        const data = await response.json();
+
+        const now = new Date();
+
+        const upcoming = (Array.isArray(data) ? data : [])
+          .filter((contest) => {
+            const startDate = new Date(contest.start_at);
+
+            return (
+              contest.status?.toLowerCase() === "upcoming" &&
+              !Number.isNaN(startDate.getTime()) &&
+              startDate > now
+            );
+          })
+          .sort(
+            (a, b) =>
+              new Date(a.start_at).getTime() - new Date(b.start_at).getTime(),
+          );
+
+        setUpcomingContest(upcoming[0] || null);
+      } catch (error) {
+        console.error("Upcoming contest fetching error:", error);
+        setUpcomingContest(null);
+      } finally {
+        setContestLoading(false);
+      }
+    };
+
+    fetchUpcomingContest();
+  }, []);
+
+  useEffect(() => {
+    const fetchRegisteredContests = async () => {
+      if (!accessToken) {
+        setRegisteredContestIds([]);
+        return;
+      }
+
+      setRegistrationLoading(true);
+
+      try {
+        const response = await fetch(`${baseURL}/all_register_contests`, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch registered contests.");
+        }
+
+        const data = await response.json();
+
+        // Backend returns Contest_Registered records.
+        const registeredIds = data.map((item) => item.contest_id);
+
+        setRegisteredContestIds(registeredIds);
+      } catch (error) {
+        console.error("Registered contests error:", error);
+      } finally {
+        setRegistrationLoading(false);
+      }
+    };
+
+    fetchRegisteredContests();
+  }, [accessToken]);
+
+  const handleContestRegistration = async (contestId) => {
+    if (!accessToken) {
+      Swal.fire({
+        icon: "info",
+        title: "Login Required",
+        text: "Please login to register for this contest.",
+        background: "#111318",
+        color: "#e2e8f0",
+        confirmButtonColor: "#2563eb",
+        customClass: {
+          popup: "dacp-swal",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-button",
+        },
+      }).then((result) => {
+        if (result.isConfirmed) {
+          navigate("/login");
+        }
+      });
+
+      return;
+    }
+
+    if (registeredContestIds.includes(contestId)) {
+      return;
+    }
+
+    setRegisteringContestId(contestId);
+
+    try {
+      const response = await fetch(
+        `${baseURL}/contests/register/${contestId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Contest registration failed.");
+      }
+
+      // Immediately update the UI.
+      setRegisteredContestIds((previous) =>
+        previous.includes(contestId) ? previous : [...previous, contestId],
+      );
+
+      Swal.fire({
+        icon: "success",
+        title: "Registration Successful!",
+        text: "You are now registered for this contest.",
+        background: "#111318",
+        color: "#e2e8f0",
+        confirmButtonColor: "#2563eb",
+        customClass: {
+          popup: "dacp-swal",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-button",
+        },
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "Registration Failed",
+        text: error.message,
+        background: "#111318",
+        color: "#e2e8f0",
+        confirmButtonColor: "#2563eb",
+        customClass: {
+          popup: "dacp-swal",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-button",
+        },
+      });
+    } finally {
+      setRegisteringContestId(null);
+    }
+  };
+
+  // Format contest start date.
+  const formatContestDate = (date) => {
+    if (!date) return "Date not available";
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Date not available";
+    }
+
+    return parsedDate.toLocaleString("en-US", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
 
   // Replace these sample values with real API data.
   const stats = [
     {
       title: "Problems Solved",
-      value: "0",
-      description: "Start solving challenges",
+      value: profileLoading ? "..." : (profile?.total_problem ?? 0),
+      description: "Successfully solved problems",
       icon: Code2,
       color: "text-blue-400",
       bg: "bg-blue-500/10",
@@ -47,8 +280,8 @@ const DashboardHome = () => {
     },
     {
       title: "Contests Joined",
-      value: "0",
-      description: "Participate and compete",
+      value: profileLoading ? "..." : (profile?.total_contest ?? 0),
+      description: "Your registered contests",
       icon: Trophy,
       color: "text-amber-400",
       bg: "bg-amber-500/10",
@@ -94,11 +327,8 @@ const DashboardHome = () => {
     },
   ];
 
-  // Replace with the user's actual recent submissions from your API.
+  // Replace with the user's actual recent submissions from API.
   const recentSubmissions = [];
-
-  // Replace with upcoming contest data from your API.
-  const upcomingContests = [];
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-8">
@@ -377,10 +607,11 @@ const DashboardHome = () => {
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-white">
-                Upcoming Contests
+                Upcoming Contest
               </h2>
+
               <p className="mt-1 text-xs text-slate-500">
-                Get ready to compete.
+                Your next competition awaits.
               </p>
             </div>
 
@@ -389,28 +620,101 @@ const DashboardHome = () => {
             </div>
           </div>
 
-          {upcomingContests.length > 0 ? (
-            <div className="space-y-3">
-              {upcomingContests.map((contest) => (
-                <div
-                  key={contest.id}
-                  className="rounded-lg border border-white/[0.06] bg-[#0D1017] p-4"
-                >
-                  <h3 className="text-sm font-semibold text-slate-200">
-                    {contest.title}
-                  </h3>
+          {contestLoading ? (
+            <div className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#0D1017]">
+              <Clock3 size={25} className="animate-pulse text-amber-400" />
 
-                  <div className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-                    <CalendarDays size={14} />
-                    {contest.date}
-                  </div>
+              <p className="mt-3 text-xs text-slate-500">
+                Finding upcoming contest...
+              </p>
+            </div>
+          ) : upcomingContest ? (
+            <div className="rounded-xl border border-amber-500/15 bg-[#0D1017] p-4 transition hover:border-amber-500/30">
+              {/* Contest Status */}
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[10px] font-semibold text-blue-400">
+                  <CalendarDays size={12} />
+                  Upcoming
+                </span>
 
-                  <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
-                    <Clock3 size={14} />
-                    {contest.duration}
-                  </div>
+                <span className="text-[10px] font-medium text-slate-500">
+                  Next Competition
+                </span>
+              </div>
+
+              {/* Contest Title */}
+              <h3 className="text-base font-bold leading-6 text-white">
+                {upcomingContest.title}
+              </h3>
+
+              {upcomingContest.category && (
+                <p className="mt-2 text-xs text-violet-400">
+                  {upcomingContest.category}
+                </p>
+              )}
+
+              {/* Contest Date */}
+              <div className="mt-5 space-y-3 border-t border-white/[0.06] pt-4">
+                <div className="flex items-start gap-2.5 text-xs text-slate-400">
+                  <CalendarDays
+                    size={15}
+                    className="mt-0.5 shrink-0 text-amber-400"
+                  />
+
+                  <span>{formatContestDate(upcomingContest.start_at)}</span>
                 </div>
-              ))}
+
+                <div className="flex items-center gap-2.5 text-xs text-slate-400">
+                  <Clock3 size={15} className="shrink-0 text-amber-400" />
+
+                  <span>{upcomingContest.length ?? 0} hours</span>
+                </div>
+              </div>
+
+              {/* Contest Registration Action */}
+              {!authUser ? (
+                <button
+                  onClick={() => navigate("/login")}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg border border-blue-500/20 bg-blue-500/10 px-4 py-3 text-xs font-semibold text-blue-400 transition hover:border-blue-500/40 hover:bg-blue-500/15"
+                >
+                  Login to Register
+                  <ArrowUpRight size={15} />
+                </button>
+              ) : registrationLoading ? (
+                <button
+                  disabled
+                  className="mt-5 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-xs font-semibold text-slate-500"
+                >
+                  <LoaderCircle size={15} className="animate-spin" />
+                  Checking Registration...
+                </button>
+              ) : registeredContestIds.includes(upcomingContest.id) ? (
+                <button
+                  disabled
+                  className="mt-5 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-400"
+                >
+                  <ShieldCheck size={16} />
+                  Registered
+                </button>
+              ) : (
+                <button
+                  onClick={() => handleContestRegistration(upcomingContest.id)}
+                  disabled={registeringContestId === upcomingContest.id}
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-400 transition hover:border-amber-500/40 hover:bg-amber-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {registeringContestId === upcomingContest.id ? (
+                    <>
+                      <LoaderCircle size={15} className="animate-spin" />
+                      Registering...
+                    </>
+                  ) : (
+                    <>
+                      Register Now
+                      <ArrowUpRight size={15} />
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#0D1017] px-4 text-center">

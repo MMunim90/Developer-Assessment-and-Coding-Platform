@@ -213,9 +213,9 @@ const ManageContests = () => {
 
     const payload = {
       title: formData.title.trim(),
-      writers: formData.writers.trim() || null,
+      writers: formData.writers.trim() || " ",
       category: formData.category.trim(),
-      description: formData.description.trim() || null,
+      description: formData.description.trim() || " ",
       length: Number(formData.length),
       cover_image: formData.cover_image.trim() || null,
       start_at: formData.start_at,

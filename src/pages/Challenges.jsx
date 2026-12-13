@@ -140,6 +140,9 @@ export default function Challenges() {
   const [sortBy, setSortBy] = useState("id-asc");
   const [showFilters, setShowFilters] = useState(false);
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const fetchChallenges = useCallback(async () => {
     try {
       setLoading(true);
@@ -166,7 +169,6 @@ export default function Challenges() {
     fetchChallenges();
   }, [fetchChallenges]);
 
-  // Collect all unique tags from the challenge records.
   const allTags = useMemo(() => {
     const tags = challenges.flatMap((challenge) => getTags(challenge.tags));
 
@@ -301,7 +303,36 @@ export default function Challenges() {
     sortBy,
   ]);
 
-  // These counts reflect the status values returned by the current API.
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredChallenges.length / pageSize);
+
+  const safeCurrentPage = Math.min(currentPage, Math.max(totalPages, 1));
+
+  const paginatedChallenges = useMemo(() => {
+    const startIndex = (safeCurrentPage - 1) * pageSize;
+
+    return filteredChallenges.slice(startIndex, startIndex + pageSize);
+  }, [filteredChallenges, safeCurrentPage, pageSize]);
+
+  const startItem =
+    filteredChallenges.length === 0 ? 0 : (safeCurrentPage - 1) * pageSize + 1;
+
+  const endItem = Math.min(
+    safeCurrentPage * pageSize,
+    filteredChallenges.length,
+  );
+
+  const pageNumbers = useMemo(() => {
+    const maxVisible = 5;
+
+    let start = Math.max(1, currentPage - 2);
+    let end = Math.min(totalPages, start + maxVisible - 1);
+
+    start = Math.max(1, end - maxVisible + 1);
+
+    return Array.from({ length: end - start + 1 }, (_, index) => start + index);
+  }, [currentPage, totalPages]);
+
   const stats = useMemo(() => {
     const solved = challenges.filter(
       (item) => (item.status || "untouched").toLowerCase() === "solved",
@@ -696,7 +727,7 @@ export default function Challenges() {
             </div>
           ) : (
             <div>
-              {filteredChallenges.map((challenge, index) => {
+              {paginatedChallenges.map((challenge, index) => {
                 const status = (challenge.status || "untouched").toLowerCase();
 
                 const difficulty = (
@@ -818,12 +849,114 @@ export default function Challenges() {
             </div>
           )}
 
-          {/* Footer */}
-          {!loading && !error && challenges.length > 0 && (
-            <div className="flex flex-col justify-between gap-2 border-t border-white/[0.07] bg-[#0D1017] px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-5">
-              <span>{filteredChallenges.length} problems displayed</span>
+          {/* Pagination */}
+          {!loading && !error && filteredChallenges.length > 0 && (
+            <div className="flex flex-col gap-4 border-t border-white/[0.07] bg-[#0D1017] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              {/* Results information */}
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span>
+                  Showing{" "}
+                  <span className="font-semibold text-slate-300">
+                    {startItem}-{endItem}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-semibold text-slate-300">
+                    {filteredChallenges.length}
+                  </span>{" "}
+                  problems
+                </span>
 
-              <span>Updated challenge list from DACP</span>
+                <span className="hidden text-slate-700 sm:inline">|</span>
+
+                <div className="flex items-center gap-2">
+                  <span>Rows:</span>
+
+                  <select
+                    value={pageSize}
+                    onChange={(event) => {
+                      setPageSize(Number(event.target.value));
+                    }}
+                    className="rounded-md border border-white/10 bg-[#111318] px-2 py-1.5 text-xs text-slate-300 outline-none focus:border-blue-500/50"
+                  >
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                    <option value={50}>50</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Page navigation */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {/* Previous */}
+                <button
+                  type="button"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage((prev) => prev - 1)}
+                  className="rounded-lg border border-white/[0.08] px-3 py-2 text-xs font-medium text-slate-400 transition hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-400 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  Previous
+                </button>
+
+                {/* First page */}
+                {pageNumbers[0] > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage(1)}
+                      className="rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-slate-400 transition hover:bg-white/5 hover:text-white"
+                    >
+                      1
+                    </button>
+
+                    {pageNumbers[0] > 2 && (
+                      <span className="px-1 text-xs text-slate-600">...</span>
+                    )}
+                  </>
+                )}
+
+                {/* Visible page numbers */}
+                {pageNumbers.map((page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => setCurrentPage(page)}
+                    className={`min-w-9 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                      currentPage === page
+                        ? "border-blue-500/40 bg-blue-600 text-white shadow-lg shadow-blue-600/10"
+                        : "border-white/[0.08] text-slate-400 hover:border-white/20 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+
+                {/* Last page */}
+                {pageNumbers[pageNumbers.length - 1] < totalPages && (
+                  <>
+                    {pageNumbers[pageNumbers.length - 1] < totalPages - 1 && (
+                      <span className="px-1 text-xs text-slate-600">...</span>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage(totalPages)}
+                      className="rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-slate-400 transition hover:bg-white/5 hover:text-white"
+                    >
+                      {totalPages}
+                    </button>
+                  </>
+                )}
+
+                {/* Next */}
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((prev) => prev + 1)}
+                  className="rounded-lg border border-white/[0.08] px-3 py-2 text-xs font-medium text-slate-400 transition hover:border-blue-500/30 hover:bg-blue-500/10 hover:text-blue-400 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  Next
+                </button>
+              </div>
             </div>
           )}
         </section>

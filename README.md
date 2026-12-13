@@ -2,24 +2,31 @@
 
 A full-stack web application designed to help developers practice coding challenges, participate in programming contests, evaluate their technical skills, and track their problem-solving progress.
 
-Built with React, FastAPI, and Supabase PostgreSQL.
+DACP provides a competitive programming environment with challenge management, developer profiles, rankings, and an integrated code editor.
 
-- **Backend:** [DACP - Backend](https://github.com/MMunim90/DACP-Backend)
+**Backend Repository:** [DACP - Backend](https://github.com/MMunim90/DACP-Backend)
+
+**Tagline:** Code. Compete. Evaluate. Excel.
 
 ## 🚀 Tech Stack
 
 ### Frontend
-- React
+- React 19
 - JavaScript (ES6+)
 - HTML5 & CSS3
-- Tailwind CSS
+- Tailwind CSS 4
 - DaisyUI
+- React Router
+- Lucide React
+- CodeMirror (Syntax Highlighting)
+- SweetAlert2
 
 ### Backend
 - Python
 - FastAPI
 - Pydantic
 - SQLAlchemy
+- RESTful API
 
 ### Database
 - Supabase
@@ -29,40 +36,99 @@ Built with React, FastAPI, and Supabase PostgreSQL.
 - Git & GitHub
 - VS Code
 - Postman
+- npm
 
 ## ✨ Features
 
-- Responsive and user-friendly interface
-- User authentication and authorization
-- Coding challenges with different difficulty levels
-- Online coding and problem-solving environment
-- Multiple programming language support (planned)
-- Code submission and evaluation
-- Programming contests and competitions
-- Technical assessments and skill evaluation
-- Developer leaderboard and ranking system
-- Performance tracking and progress monitoring
+### 🔐 Authentication & User Management
+- User registration and login
+- JWT-based authentication
+- Role-based authorization (Admin and Developer)
+- Developer profile management
+- Personal information updates
+- Password management
+- Account management and security
+
+### 💻 Coding Challenges
+- Browse and explore coding challenges
+- Challenge difficulty levels:
+  - Beginner
+  - Intermediate
+  - Advanced
+  - Expert
+- Rating-based problem classification
+- Search and filter challenges
+- Sort challenges by rating, difficulty, and other criteria
+- Challenge details page with problem descriptions and related topics
+- Integrated code editor with syntax highlighting
+- Multiple programming language templates
+- Code reset and copy functionality
+
+### 🏆 Programming Contests
+- Browse available programming contests
+- Upcoming, running, and past contest categories
+- Contest registration
+- Registered contest management
+- Contest information and details
+
+### 📊 Developer Dashboard & Analytics
+- Developer profile overview
+- Current rating and maximum rating
+- Developer ranking titles
+- Problem-solving statistics
+- Contest participation statistics
+- Personal progress monitoring
+
+### 🥇 Leaderboard & Ranking
+- Developer leaderboard
+- Rating-based ranking
+- Maximum rating comparison
+- Public developer profiles
+- Developer performance overview
+
+### 🛠️ Admin Dashboard
+- Create, update, and delete coding challenges
+- Manage challenge difficulty and topics
+- Platform statistics management
+- Administrative access control
+
+### ⚙️ Backend & Database
 - RESTful API development with FastAPI
 - PostgreSQL database integration using Supabase
-- Data validation with Pydantic
+- Database management using SQLAlchemy ORM
+- Request validation using Pydantic
+- JWT authentication and authorization
 - Frontend and backend separation
 
-## 🏗️ Architecture
+## 🏗️ Application Architecture
 
 ```text
-React Frontend
-      |
-      | HTTP Requests (REST API)
-      v
-FastAPI Backend
-      |
-      | SQLAlchemy ORM
-      v
-Supabase PostgreSQL
-      |
-      | Assessment & Coding Data
-      v
-Challenges / Submissions / Results
+                DACP Frontend
+                 React + Vite
+                     |
+                     |
+              HTTP Requests
+                REST API
+                     |
+                     v
+                FastAPI
+                 Backend
+                     |
+                     |
+                SQLAlchemy
+                     |
+                     v
+             Supabase PostgreSQL
+                     |
+          -------------------------
+          |           |           |
+       Users      Challenges   Contests
+          |           |           |
+       Profiles   Submissions  Registrations
+          |
+      Leaderboard
+          |
+     Progress & Stats
 ```
 
 ## 📁 Project Structure
@@ -70,7 +136,7 @@ Challenges / Submissions / Results
 ```text
 Developer-Assessment-and-Coding-Platform/
 │
-├── frontend/
+├── DACP---Frontend/
 │   ├── public/
 │   ├── src/
 │   │   ├── assets/
@@ -84,7 +150,7 @@ Developer-Assessment-and-Coding-Platform/
 │   │   └── main.jsx
 │   └── package.json
 │
-├── backend/
+├── DACP---Backend/
 │   ├── router/
 │   ├── .env
 │   ├── .gitignore
@@ -104,8 +170,8 @@ Make sure you have installed:
 
 - Node.js and npm
 - Python 3.10+
-- A Supabase account
 - Git
+- A Supabase account
 
 ### 1. Clone the Repository
 
@@ -119,7 +185,12 @@ cd Developer-Assessment-and-Coding-Platform
 Navigate to the backend directory:
 
 ```bash
-cd backend
+cd DACP---Backend
+```
+
+Create a virtual environment:
+
+```bash
 python -m venv venv
 ```
 
@@ -149,7 +220,7 @@ Create a `.env` file and configure your database connection:
 DATABASE_URL=your_supabase_postgresql_connection_string
 ```
 
-Start the FastAPI server:
+Start the FastAPI development server:
 
 ```bash
 uvicorn main:app --reload
@@ -157,18 +228,27 @@ uvicorn main:app --reload
 
 Backend server:
 
-`http://127.0.0.1:8000`
+```text
+http://127.0.0.1:8000
+```
 
 Interactive API documentation:
 
-`http://127.0.0.1:8000/docs`
+```text
+http://127.0.0.1:8000/docs
+```
 
 ### 3. Set Up the Frontend
 
 Open a new terminal and navigate to the frontend directory:
 
 ```bash
-cd frontend
+cd DACP---Frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
 ```
 
@@ -188,23 +268,39 @@ Open the local URL displayed in your terminal.
 
 ## 🗄️ Database Setup
 
-1. Create a project in [Supabase](https://supabase.com/).
-2. Set up the required PostgreSQL database tables.
-3. Copy the appropriate database connection string from your Supabase project.
+DACP uses Supabase PostgreSQL as its database.
+
+1. Create a project at [Supabase](https://supabase.com/).
+2. Configure the PostgreSQL database.
+3. Copy your database connection string.
 4. Add the connection string to the backend `.env` file.
-5. Configure the required database relationships and constraints.
-6. Keep your database credentials private.
+5. Create the required database tables and relationships.
+6. Configure database constraints where necessary.
+7. Keep database credentials and secret keys private.
 
 ## 🔐 Environment Variables
 
 Never commit secret keys, passwords, or database credentials to GitHub.
 
-Add the following entries to `.gitignore`:
+**Backend `.env`:**
+
+```env
+DATABASE_URL=your_supabase_postgresql_connection_string
+```
+
+**Frontend `.env`:**
+
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
+
+Recommended `.gitignore` entries:
 
 ```gitignore
 .env
 venv/
 __pycache__/
+*.pyc
 node_modules/
 dist/
 ```
@@ -213,32 +309,40 @@ dist/
 
 FastAPI automatically generates interactive API documentation.
 
-- Swagger UI: `/docs`
-- ReDoc: `/redoc`
+- **Swagger UI:** `/docs`
+- **ReDoc:** `/redoc`
+
+These interfaces allow developers to explore and test available API endpoints.
 
 ## 🛠️ Development Workflow
 
-1. Design and develop the user interface using React.
-2. Implement backend APIs using FastAPI.
-3. Configure Supabase PostgreSQL database integration.
-4. Develop coding challenges and assessment functionalities.
-5. Integrate frontend components with backend APIs.
-6. Implement code submission and evaluation workflows.
-7. Test API endpoints, database operations, and application functionality.
+1. Design and develop the frontend using React and Tailwind CSS.
+2. Build RESTful APIs using FastAPI.
+3. Configure Supabase PostgreSQL integration.
+4. Implement authentication and role-based access control.
+5. Develop coding challenge and contest management features.
+6. Connect frontend components with backend APIs.
+7. Implement developer profiles, leaderboard, and progress tracking.
+8. Develop code execution and submission evaluation functionality.
+9. Test API endpoints, database operations, and frontend workflows.
 
 ## 🚧 Project Status
 
-Currently under development.
+**Currently under active development.**
 
-New features and improvements will be added as development progresses.
+Core application features include authentication, developer profiles, challenge management, contest management, and leaderboard functionality.
+
+The code execution engine, automated test-case evaluation, and complete submission workflow are planned for future development.
+
+Additional features and improvements will be introduced as development progresses.
 
 ## 👨‍💻 Author
 
-**Munim**
+**MD. Shahan Al Munim**
 
 - GitHub: [@MMunim90](https://github.com/MMunim90)
-- LinkedIn: [MD. SHAHAN AL MUNIM](https://www.linkedin.com/in/m-munim)
+- LinkedIn: [MD. Shahan Al Munim](https://www.linkedin.com/in/m-munim)
 
 ## 📄 License
 
-This project is licensed under the MIT License. Add a `LICENSE` file if you intend to distribute it under this license.
+This project is intended to be distributed under the MIT License. See the [LICENSE](LICENSE) file when added to the repository.

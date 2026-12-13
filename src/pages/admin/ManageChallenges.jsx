@@ -804,7 +804,7 @@ const ManageChallenges = () => {
               {/* Writer */}
               <div>
                 <label className="mb-2 block text-xs font-semibold text-slate-300">
-                  Challenge Writer <span className="text-red-400">*</span>
+                  Challenge Writer
                 </label>
 
                 <input
@@ -812,7 +812,6 @@ const ManageChallenges = () => {
                   name="writers"
                   value={formData.writers}
                   onChange={handleInputChange}
-                  required
                   placeholder="e.g. DACP Editorial Team"
                   className="w-full rounded-lg border border-white/10 bg-[#0D1017] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500/50"
                 />
@@ -821,14 +820,13 @@ const ManageChallenges = () => {
               {/* Description */}
               <div>
                 <label className="mb-2 block text-xs font-semibold text-slate-300">
-                  Description <span className="text-red-400">*</span>
+                  Description
                 </label>
 
                 <textarea
                   name="description"
                   value={formData.description}
                   onChange={handleInputChange}
-                  required
                   rows={4}
                   placeholder="Write a short description of the challenge..."
                   className="w-full resize-y rounded-lg border border-white/10 bg-[#0D1017] px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500/50"
@@ -837,7 +835,7 @@ const ManageChallenges = () => {
 
               <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-300">
-                  Problem Tags
+                  Problem Tags <span className="text-red-400">*</span>
                 </label>
 
                 <input
@@ -894,6 +892,7 @@ const ManageChallenges = () => {
                     <option value="beginner">Beginner</option>
                     <option value="intermediate">Intermediate</option>
                     <option value="advance">Advanced</option>
+                    <option value="expert">Expert</option>
                   </select>
                 </div>
               </div>

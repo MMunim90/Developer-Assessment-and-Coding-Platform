@@ -215,3 +215,45 @@ a {
       calc(-9 * var(--w)) -10px #60a5fa;
   }
 }
+
+
+/* DACP Code Editor */
+.dacp-code-editor .cm-editor {
+  min-height: 600px;
+  background: #0b0e14;
+  color: #e2e8f0;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 13px;
+}
+
+.dacp-code-editor .cm-scroller {
+  overflow: auto;
+  font-family: inherit;
+  line-height: 1.7;
+}
+
+.dacp-code-editor .cm-content {
+  padding: 20px 12px;
+  caret-color: #60a5fa;
+}
+
+.dacp-code-editor .cm-gutters {
+  background: #0b0e14;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dacp-code-editor .cm-activeLine {
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.dacp-code-editor .cm-activeLineGutter {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.dacp-code-editor .cm-cursor {
+  border-left-color: #60a5fa;
+}
+
+.dacp-code-editor .cm-selectionBackground {
+  background: rgba(59, 130, 246, 0.25) !important;
+}

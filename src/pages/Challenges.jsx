@@ -1,4 +1,3 @@
-
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
@@ -17,10 +16,12 @@ import {
   ListFilter,
   Sparkles,
   Hash,
+  ArrowUpRight,
 } from "lucide-react";
 
 import { AuthContext } from "../context/AuthContext";
 import { baseURL } from "../services/BaseURL";
+import Swal from "sweetalert2";
 
 const difficultyStyles = {
   beginner: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
@@ -167,9 +168,7 @@ export default function Challenges() {
 
   // Collect all unique tags from the challenge records.
   const allTags = useMemo(() => {
-    const tags = challenges.flatMap((challenge) =>
-      getTags(challenge.tags)
-    );
+    const tags = challenges.flatMap((challenge) => getTags(challenge.tags));
 
     return [...new Set(tags)].sort((a, b) => a.localeCompare(b));
   }, [challenges]);
@@ -199,15 +198,15 @@ export default function Challenges() {
     if (selectedTag !== "all") {
       result = result.filter((challenge) =>
         getTags(challenge.tags).some(
-          (tag) => tag.toLowerCase() === selectedTag.toLowerCase()
-        )
+          (tag) => tag.toLowerCase() === selectedTag.toLowerCase(),
+        ),
       );
     }
 
     if (selectedStatus !== "all") {
       result = result.filter(
         (challenge) =>
-          (challenge.status || "untouched").toLowerCase() === selectedStatus
+          (challenge.status || "untouched").toLowerCase() === selectedStatus,
       );
     }
 
@@ -215,21 +214,19 @@ export default function Challenges() {
       result = result.filter(
         (challenge) =>
           (challenge.difficulty || "beginner").toLowerCase() ===
-          selectedDifficulty
+          selectedDifficulty,
       );
     }
 
     if (minRating !== "") {
       result = result.filter(
-        (challenge) =>
-          Number(challenge.difficulty_rating) >= Number(minRating)
+        (challenge) => Number(challenge.difficulty_rating) >= Number(minRating),
       );
     }
 
     if (maxRating !== "") {
       result = result.filter(
-        (challenge) =>
-          Number(challenge.difficulty_rating) <= Number(maxRating)
+        (challenge) => Number(challenge.difficulty_rating) <= Number(maxRating),
       );
     }
 
@@ -240,35 +237,29 @@ export default function Challenges() {
 
       case "rating-asc":
         result.sort(
-          (a, b) =>
-            Number(a.difficulty_rating) - Number(b.difficulty_rating)
+          (a, b) => Number(a.difficulty_rating) - Number(b.difficulty_rating),
         );
         break;
 
       case "rating-desc":
         result.sort(
-          (a, b) =>
-            Number(b.difficulty_rating) - Number(a.difficulty_rating)
+          (a, b) => Number(b.difficulty_rating) - Number(a.difficulty_rating),
         );
         break;
 
       case "title-asc":
-        result.sort((a, b) =>
-          (a.title || "").localeCompare(b.title || "")
-        );
+        result.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
         break;
 
       case "title-desc":
-        result.sort((a, b) =>
-          (b.title || "").localeCompare(a.title || "")
-        );
+        result.sort((a, b) => (b.title || "").localeCompare(a.title || ""));
         break;
 
       case "difficulty-asc":
         result.sort(
           (a, b) =>
             (difficultyOrder[a.difficulty] || 0) -
-            (difficultyOrder[b.difficulty] || 0)
+            (difficultyOrder[b.difficulty] || 0),
         );
         break;
 
@@ -276,21 +267,19 @@ export default function Challenges() {
         result.sort(
           (a, b) =>
             (difficultyOrder[b.difficulty] || 0) -
-            (difficultyOrder[a.difficulty] || 0)
+            (difficultyOrder[a.difficulty] || 0),
         );
         break;
 
       case "newest":
         result.sort(
-          (a, b) =>
-            new Date(b.created_at || 0) - new Date(a.created_at || 0)
+          (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0),
         );
         break;
 
       case "oldest":
         result.sort(
-          (a, b) =>
-            new Date(a.created_at || 0) - new Date(b.created_at || 0)
+          (a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0),
         );
         break;
 
@@ -315,15 +304,15 @@ export default function Challenges() {
   // These counts reflect the status values returned by the current API.
   const stats = useMemo(() => {
     const solved = challenges.filter(
-      (item) => (item.status || "untouched").toLowerCase() === "solved"
+      (item) => (item.status || "untouched").toLowerCase() === "solved",
     ).length;
 
     const tried = challenges.filter(
-      (item) => (item.status || "untouched").toLowerCase() === "tried"
+      (item) => (item.status || "untouched").toLowerCase() === "tried",
     ).length;
 
     const untouched = challenges.filter(
-      (item) => (item.status || "untouched").toLowerCase() === "untouched"
+      (item) => (item.status || "untouched").toLowerCase() === "untouched",
     ).length;
 
     return {
@@ -352,11 +341,41 @@ export default function Challenges() {
     setSortBy("id-asc");
   };
 
-  const handleChallengeClick = (challengeId) => {
+  const handleChallengeClick = async (challengeId) => {
     if (!isLoggedIn) {
-      navigate("/login", {
-        state: { from: `/challenges/${challengeId}` },
+      const result = await Swal.fire({
+        title: "Login Required",
+        text: "You need to log in to access this coding challenge. Sign in to start solving problems and track your progress.",
+        icon: "info",
+
+        showCancelButton: true,
+        confirmButtonText: "Login Now",
+        cancelButtonText: "Maybe Later",
+
+        confirmButtonColor: "#2563EB",
+        cancelButtonColor: "#374151",
+
+        background: "#111318",
+        color: "#F1F5F9",
+
+        customClass: {
+          popup: "dacp-swal-popup",
+          title: "dacp-swal-title",
+          htmlContainer: "dacp-swal-text",
+          confirmButton: "dacp-swal-confirm",
+          cancelButton: "dacp-swal-cancel",
+        },
+
+        buttonsStyling: true,
+        reverseButtons: true,
       });
+
+      if (result.isConfirmed) {
+        navigate("/login", {
+          state: { from: `/challenges/${challengeId}` },
+        });
+      }
+
       return;
     }
 
@@ -366,7 +385,6 @@ export default function Challenges() {
   return (
     <main className="min-h-screen bg-[#08090D] px-4 py-8 text-slate-200 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
-
         {/* Page heading */}
         <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
@@ -385,8 +403,8 @@ export default function Challenges() {
             </h1>
 
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">
-              Practice problem solving, strengthen your DSA skills, and
-              improve your programming abilities.
+              Practice problem solving, strengthen your DSA skills, and improve
+              your programming abilities.
             </p>
           </div>
 
@@ -504,8 +522,12 @@ export default function Challenges() {
                   <option value="rating-desc">Rating: High to Low</option>
                   <option value="title-asc">Title: A to Z</option>
                   <option value="title-desc">Title: Z to A</option>
-                  <option value="difficulty-asc">Difficulty: Easy to Hard</option>
-                  <option value="difficulty-desc">Difficulty: Hard to Easy</option>
+                  <option value="difficulty-asc">
+                    Difficulty: Easy to Hard
+                  </option>
+                  <option value="difficulty-desc">
+                    Difficulty: Hard to Easy
+                  </option>
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
                 </select>
@@ -614,7 +636,8 @@ export default function Challenges() {
                 All Challenges
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Showing {filteredChallenges.length} of {challenges.length} problems
+                Showing {filteredChallenges.length} of {challenges.length}{" "}
+                problems
               </p>
             </div>
 
@@ -636,9 +659,7 @@ export default function Challenges() {
           {loading ? (
             <div className="flex min-h-64 flex-col items-center justify-center gap-3">
               <RefreshCw size={22} className="animate-spin text-blue-400" />
-              <p className="text-sm text-slate-400">
-                Loading challenges...
-              </p>
+              <p className="text-sm text-slate-400">Loading challenges...</p>
             </div>
           ) : error ? (
             <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
@@ -658,9 +679,7 @@ export default function Challenges() {
                 <Search size={20} />
               </div>
 
-              <h3 className="font-semibold text-white">
-                No challenges found
-              </h3>
+              <h3 className="font-semibold text-white">No challenges found</h3>
 
               <p className="mt-1 text-sm text-slate-500">
                 Try changing your search or filter options.
@@ -678,9 +697,7 @@ export default function Challenges() {
           ) : (
             <div>
               {filteredChallenges.map((challenge, index) => {
-                const status = (
-                  challenge.status || "untouched"
-                ).toLowerCase();
+                const status = (challenge.status || "untouched").toLowerCase();
 
                 const difficulty = (
                   challenge.difficulty || "beginner"
@@ -781,7 +798,7 @@ export default function Challenges() {
                       </span>
                     </div>
 
-                    {/* Guest lock / logged in arrow */}
+                    {/* Guest lock / logged-in arrow */}
                     <div className="flex items-center justify-end md:justify-center">
                       {!isLoggedIn ? (
                         <Lock
@@ -789,9 +806,10 @@ export default function Challenges() {
                           className="text-slate-600 transition group-hover:text-blue-400"
                         />
                       ) : (
-                        <span className="text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-blue-400">
-                          →
-                        </span>
+                        <ArrowUpRight
+                          size={17}
+                          className="text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-blue-400"
+                        />
                       )}
                     </div>
                   </button>
@@ -803,13 +821,9 @@ export default function Challenges() {
           {/* Footer */}
           {!loading && !error && challenges.length > 0 && (
             <div className="flex flex-col justify-between gap-2 border-t border-white/[0.07] bg-[#0D1017] px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-5">
-              <span>
-                {filteredChallenges.length} problems displayed
-              </span>
+              <span>{filteredChallenges.length} problems displayed</span>
 
-              <span>
-                Updated challenge list from DACP
-              </span>
+              <span>Updated challenge list from DACP</span>
             </div>
           )}
         </section>
@@ -824,8 +838,8 @@ export default function Challenges() {
                 Login required to access challenges
               </p>
               <p className="mt-1 text-xs leading-5 text-slate-500">
-                You can browse and filter the problem list as a guest.
-                Sign in to open and practice individual challenges.
+                You can browse and filter the problem list as a guest. Sign in
+                to open and practice individual challenges.
               </p>
             </div>
           </div>

@@ -26,6 +26,7 @@ import MyContests from "../pages/MyContests";
 import MyProgress from "../pages/MyProgress";
 import ManageChallenges from "../pages/admin/ManageChallenges";
 import Challenges from "../pages/Challenges";
+import ChallengeDetails from "../pages/ChallengeDetails";
 
 const router = createBrowserRouter([
   {
@@ -63,6 +64,14 @@ const router = createBrowserRouter([
       {
         path: "/challenges",
         element: <Challenges/>,
+      },
+      {
+        path: "/challenges/:challengeId",
+        element: (
+          <PrivateRoute>
+            <ChallengeDetails/>
+          </PrivateRoute>
+        ),
       },
       {
         path: "/assessments",

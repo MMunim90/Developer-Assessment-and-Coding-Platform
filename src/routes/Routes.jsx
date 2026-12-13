@@ -23,6 +23,7 @@ import ComingSoon from "../pages/ComingSoon";
 import DeveloperPublicProfile from "../pages/DeveloperPublicProfile";
 import UpdatePlatformStatModal from "../components/UpdatePlatformStatModal";
 import MyContests from "../pages/MyContests";
+import MyProgress from "../pages/MyProgress";
 
 const router = createBrowserRouter([
   {
@@ -125,7 +126,7 @@ const router = createBrowserRouter([
       },
       {
         path: "progress",
-        element: <ComingSoon />
+        element: <MyProgress/>
       },
       {
         path: "myContests",

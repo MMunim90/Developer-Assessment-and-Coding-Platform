@@ -24,6 +24,7 @@ import DeveloperPublicProfile from "../pages/DeveloperPublicProfile";
 import UpdatePlatformStatModal from "../components/UpdatePlatformStatModal";
 import MyContests from "../pages/MyContests";
 import MyProgress from "../pages/MyProgress";
+import ManageChallenges from "../pages/admin/ManageChallenges";
 
 const router = createBrowserRouter([
   {
@@ -113,10 +114,6 @@ const router = createBrowserRouter([
         element: <ComingSoon />
       },
       {
-        path: "manageChallenges",
-        element: <ComingSoon />
-      },
-      {
         path: "submissions",
         element: <ComingSoon />
       },
@@ -153,6 +150,14 @@ const router = createBrowserRouter([
         element: (
           <AdminProtected>
             <ManageContests />
+          </AdminProtected>
+        ),
+      },
+      {
+        path: "manageChallenges",
+        element: (
+          <AdminProtected>
+            <ManageChallenges/>
           </AdminProtected>
         ),
       },

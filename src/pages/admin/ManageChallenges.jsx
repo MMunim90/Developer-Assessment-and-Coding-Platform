@@ -1,4 +1,3 @@
-
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   Plus,
@@ -20,7 +19,7 @@ import {
 import Swal from "sweetalert2";
 
 import { AuthContext } from "../../context/AuthContext";
-import {baseURL} from "../../services/BaseURL";
+import { baseURL } from "../../services/BaseURL";
 
 const initialForm = {
   title: "",
@@ -28,12 +27,14 @@ const initialForm = {
   description: "",
   difficulty_rating: "",
   difficulty: "beginner",
+  tags: "",
 };
 
 const difficultyStyles = {
   beginner: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
   intermediate: "border-amber-500/20 bg-amber-500/10 text-amber-400",
   advance: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+  expert: "border-violet-500/20 bg-violet-500/10 text-violet-400",
 };
 
 const formatDate = (dateString) => {
@@ -92,18 +93,24 @@ const ManageChallenges = () => {
   }, [fetchChallenges]);
 
   // Challenge statistics.
-  const stats = useMemo(() => ({
-    total: challenges.length,
-    beginner: challenges.filter(
-      (item) => item.difficulty?.toLowerCase() === "beginner"
-    ).length,
-    intermediate: challenges.filter(
-      (item) => item.difficulty?.toLowerCase() === "intermediate"
-    ).length,
-    advance: challenges.filter(
-      (item) => item.difficulty?.toLowerCase() === "advance"
-    ).length,
-  }), [challenges]);
+  const stats = useMemo(
+    () => ({
+      total: challenges.length,
+      beginner: challenges.filter(
+        (item) => item.difficulty?.toLowerCase() === "beginner",
+      ).length,
+      intermediate: challenges.filter(
+        (item) => item.difficulty?.toLowerCase() === "intermediate",
+      ).length,
+      advance: challenges.filter(
+        (item) => item.difficulty?.toLowerCase() === "advance",
+      ).length,
+      expert: challenges.filter(
+        (item) => item.difficulty?.toLowerCase() === "expert",
+      ).length,
+    }),
+    [challenges],
+  );
 
   // Search and difficulty filtering.
   const filteredChallenges = useMemo(() => {
@@ -114,6 +121,7 @@ const ManageChallenges = () => {
         const matchesSearch =
           challenge.title?.toLowerCase().includes(search) ||
           challenge.writers?.toLowerCase().includes(search) ||
+          challenge.tags?.toLowerCase().includes(search) ||
           String(challenge.id).includes(search);
 
         const matchesDifficulty =
@@ -142,6 +150,7 @@ const ManageChallenges = () => {
       description: challenge.description || "",
       difficulty_rating: challenge.difficulty_rating ?? "",
       difficulty: challenge.difficulty || "beginner",
+      tags: challenge.tags || "",
     });
 
     setShowModal(true);
@@ -200,6 +209,7 @@ const ManageChallenges = () => {
       description: formData.description.trim(),
       difficulty_rating: rating,
       difficulty: formData.difficulty,
+      tags: formData.tags.trim(),
     };
 
     setSaving(true);
@@ -223,9 +233,7 @@ const ManageChallenges = () => {
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(
-          data.detail || "Unable to save challenge."
-        );
+        throw new Error(data.detail || "Unable to save challenge.");
       }
 
       setShowModal(false);
@@ -309,7 +317,7 @@ const ManageChallenges = () => {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
-        }
+        },
       );
 
       const data = await response.json().catch(() => ({}));
@@ -319,7 +327,7 @@ const ManageChallenges = () => {
       }
 
       setChallenges((previous) =>
-        previous.filter((item) => item.id !== challenge.id)
+        previous.filter((item) => item.id !== challenge.id),
       );
 
       Swal.fire({
@@ -387,6 +395,14 @@ const ManageChallenges = () => {
       bg: "bg-rose-500/10",
       border: "border-rose-500/15",
     },
+    {
+      label: "Expert",
+      value: stats.expert,
+      icon: Trophy,
+      color: "text-violet-400",
+      bg: "bg-violet-500/10",
+      border: "border-violet-500/15",
+    },
   ];
 
   return (
@@ -423,7 +439,7 @@ const ManageChallenges = () => {
       </div>
 
       {/* Statistics */}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
         {statCards.map((stat) => {
           const Icon = stat.icon;
 
@@ -437,14 +453,14 @@ const ManageChallenges = () => {
                   {stat.label}
                 </p>
 
-                <div className={`rounded-lg border ${stat.border} ${stat.bg} p-2`}>
+                <div
+                  className={`rounded-lg border ${stat.border} ${stat.bg} p-2`}
+                >
                   <Icon size={17} className={stat.color} />
                 </div>
               </div>
 
-              <p className="mt-4 text-2xl font-bold text-white">
-                {stat.value}
-              </p>
+              <p className="mt-4 text-2xl font-bold text-white">{stat.value}</p>
 
               <p className="mt-1 text-[11px] text-slate-500">
                 Available challenges
@@ -459,9 +475,7 @@ const ManageChallenges = () => {
         {/* Table Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-white/[0.06] p-5 lg:flex-row lg:items-center">
           <div>
-            <h2 className="text-base font-bold text-white">
-              All Challenges
-            </h2>
+            <h2 className="text-base font-bold text-white">All Challenges</h2>
             <p className="mt-1 text-xs text-slate-500">
               Manage your platform's coding problem collection.
             </p>
@@ -500,6 +514,7 @@ const ManageChallenges = () => {
                 <option value="beginner">Beginner</option>
                 <option value="intermediate">Intermediate</option>
                 <option value="advance">Advanced</option>
+                <option value="expert">Expert</option>
               </select>
 
               <ChevronDown
@@ -513,10 +528,7 @@ const ManageChallenges = () => {
               disabled={loading}
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0D1017] px-3 py-2.5 text-xs font-medium text-slate-400 transition hover:border-blue-500/30 hover:text-blue-400 disabled:opacity-50"
             >
-              <RefreshCw
-                size={14}
-                className={loading ? "animate-spin" : ""}
-              />
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
               Refresh
             </button>
           </div>
@@ -542,13 +554,8 @@ const ManageChallenges = () => {
         {/* Loading */}
         {loading ? (
           <div className="flex min-h-72 flex-col items-center justify-center">
-            <LoaderCircle
-              size={30}
-              className="animate-spin text-blue-400"
-            />
-            <p className="mt-4 text-xs text-slate-500">
-              Loading challenges...
-            </p>
+            <LoaderCircle size={30} className="animate-spin text-blue-400" />
+            <p className="mt-4 text-xs text-slate-500">Loading challenges...</p>
           </div>
         ) : !error && filteredChallenges.length === 0 ? (
           /* Empty State */
@@ -592,6 +599,7 @@ const ManageChallenges = () => {
                     <th className="px-5 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       Writer
                     </th>
+                    <th className="px-5 py-4 text-left">Tags</th>
                     <th className="px-5 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                       Difficulty
                     </th>
@@ -638,6 +646,23 @@ const ManageChallenges = () => {
                         </span>
                       </td>
 
+                      <td className="px-5 py-4">
+                        <div className="flex max-w-xs flex-wrap gap-2">
+                          {challenge.tags
+                            ?.split(",")
+                            .map((tag) => tag.trim())
+                            .filter(Boolean)
+                            .map((tag, index) => (
+                              <span
+                                key={`${tag}-${index}`}
+                                className="rounded-md border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-400"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                        </div>
+                      </td>
+
                       {/* Difficulty */}
                       <td className="px-5 py-4">
                         <span
@@ -662,10 +687,7 @@ const ManageChallenges = () => {
                       {/* Created */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2 text-xs text-slate-400">
-                          <CalendarDays
-                            size={13}
-                            className="text-slate-500"
-                          />
+                          <CalendarDays size={13} className="text-slate-500" />
                           {formatDate(challenge.created_at)}
                         </div>
                       </td>
@@ -740,9 +762,7 @@ const ManageChallenges = () => {
 
                 <div>
                   <h2 className="text-base font-bold text-white">
-                    {editingChallenge
-                      ? "Edit Challenge"
-                      : "Create Challenge"}
+                    {editingChallenge ? "Edit Challenge" : "Create Challenge"}
                   </h2>
                   <p className="mt-1 text-[11px] text-slate-500">
                     {editingChallenge
@@ -813,6 +833,26 @@ const ManageChallenges = () => {
                   placeholder="Write a short description of the challenge..."
                   className="w-full resize-y rounded-lg border border-white/10 bg-[#0D1017] px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500/50"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-300">
+                  Problem Tags
+                </label>
+
+                <input
+                  type="text"
+                  name="tags"
+                  value={formData.tags}
+                  onChange={handleInputChange}
+                  placeholder="Array, String, Two Pointers, Binary Search"
+                  required
+                  className="w-full rounded-lg border border-white/10 bg-[#0D1017] px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500"
+                />
+
+                <p className="text-xs text-slate-500">
+                  Separate multiple tags with commas.
+                </p>
               </div>
 
               {/* Difficulty Rating + Difficulty */}
@@ -887,9 +927,7 @@ const ManageChallenges = () => {
                         <Plus size={15} />
                       )}
 
-                      {editingChallenge
-                        ? "Save Changes"
-                        : "Create Challenge"}
+                      {editingChallenge ? "Save Changes" : "Create Challenge"}
                     </>
                   )}
                 </button>

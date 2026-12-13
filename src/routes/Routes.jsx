@@ -25,6 +25,7 @@ import UpdatePlatformStatModal from "../components/UpdatePlatformStatModal";
 import MyContests from "../pages/MyContests";
 import MyProgress from "../pages/MyProgress";
 import ManageChallenges from "../pages/admin/ManageChallenges";
+import Challenges from "../pages/Challenges";
 
 const router = createBrowserRouter([
   {
@@ -61,7 +62,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/challenges",
-        element: <ComingSoon/>,
+        element: <Challenges/>,
       },
       {
         path: "/assessments",
@@ -110,10 +111,6 @@ const router = createBrowserRouter([
         element: <DashboardHome/>
       },
       {
-        path: "manageAssessments",
-        element: <ComingSoon />
-      },
-      {
         path: "submissions",
         element: <ComingSoon />
       },
@@ -131,7 +128,7 @@ const router = createBrowserRouter([
       },
       {
         path: "challenges",
-        element: <ComingSoon />
+        element: <Challenges/>
       },
       {
         path: "updatePlatformStat",
@@ -159,6 +156,12 @@ const router = createBrowserRouter([
           <AdminProtected>
             <ManageChallenges/>
           </AdminProtected>
+        ),
+      },
+      {
+        path: "manageAssessments",
+        element: (
+          <ComingSoon />
         ),
       },
     ],
